@@ -7,11 +7,25 @@ internal static class Program
     {
         Console.WriteLine("Simple calculator: + - * /");
 
-        double left = ReadNumber("First number: ");
-        string operation = ReadOperator();
-        double right = ReadNumber("Second number: ");
+        double? left = ReadNumber("First number: ");
+        if (left is null)
+        {
+            return;
+        }
 
-        double? result = Calculate(left, operation, right);
+        string? operation = ReadOperator();
+        if (operation is null)
+        {
+            return;
+        }
+
+        double? right = ReadNumber("Second number: ");
+        if (right is null)
+        {
+            return;
+        }
+
+        double? result = Calculate(left.Value, operation, right.Value);
 
         // A null result means the input could not be calculated; the reason is already printed.
         if (result is null)
@@ -19,7 +33,7 @@ internal static class Program
             return;
         }
 
-        Console.WriteLine($"{left} {operation} {right} = {result}");
+        Console.WriteLine($"{left.Value} {operation} {right.Value} = {result.Value}");
     }
 
     // Applies the chosen operation. Returns null for an unknown operator or division by zero.
@@ -48,12 +62,20 @@ internal static class Program
     }
 
     // Reads a number, asking again until the input is valid.
-    private static double ReadNumber(string prompt)
+    // Returns null when there is no more input (for example when the input is piped in).
+    private static double? ReadNumber(string prompt)
     {
         while (true)
         {
             Console.Write(prompt);
             string? input = Console.ReadLine();
+
+            if (input is null)
+            {
+                Console.WriteLine();
+                Console.WriteLine("No more input. Exiting.");
+                return null;
+            }
 
             if (double.TryParse(input, out double value))
             {
@@ -65,7 +87,8 @@ internal static class Program
     }
 
     // Reads one of the four supported operators, asking again until the input is valid.
-    private static string ReadOperator()
+    // Returns null when there is no more input.
+    private static string? ReadOperator()
     {
         string[] allowedOperators = { "+", "-", "*", "/" };
 
@@ -74,7 +97,14 @@ internal static class Program
             Console.Write("Operator (+ - * /): ");
             string? input = Console.ReadLine()?.Trim();
 
-            if (input is not null && Array.IndexOf(allowedOperators, input) >= 0)
+            if (input is null)
+            {
+                Console.WriteLine();
+                Console.WriteLine("No more input. Exiting.");
+                return null;
+            }
+
+            if (Array.IndexOf(allowedOperators, input) >= 0)
             {
                 return input;
             }
